@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>旅印-旅游日历</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #fff7f2;
+      --text: #1f1f24;
+      --muted: #76717a;
+      --card: rgba(255, 255, 255, 0.82);
+      --line: rgba(31, 31, 36, 0.08);
+      --pink: #ff5f8f;
+      --coral: #ff7a59;
+      --orange: #ffb25f;
+      --blue: #5f8cff;
+      --green: #56c7a5;
+      --shadow: 0 18px 45px rgba(110, 72, 65, 0.16);
+      --soft-shadow: 0 10px 25px rgba(110, 72, 65, 0.1);
+      --radius: 24px;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue",
+        Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 117, 151, 0.28), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(255, 188, 92, 0.28), transparent 32%),
+        linear-gradient(180deg, #fff9f4 0%, #fff2f5 42%, #f7fbff 100%);
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 18px 16px 34px;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 220px;
+      padding: 28px 22px;
+      border-radius: 32px;
+      overflow: hidden;
+      color: #fff;
+      background:
+        linear-gradient(180deg, rgba(18, 18, 22, 0.1), rgba(18, 18, 22, 0.58)),
+        url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80");
+      background-size: cover;
+      background-position: center;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 100, 130, 0.28), rgba(255, 172, 86, 0.12));
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 52px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.22);
+    }
+
+    .hero h1 {
+      font-size: 34px;
+      line-height: 1.08;
+      letter-spacing: 0;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      max-width: 270px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .section {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: var(--radius);
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: var(--soft-shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title h2 {
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .section-title span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .upload-box {
+      position: relative;
+      display: flex;
+      min-height: 176px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      border: 1.5px dashed rgba(255, 95, 143, 0.4);
+      border-radius: 22px;
+      background:
+        linear-gradient(135deg, rgba(255, 95, 143, 0.1), rgba(255, 178, 95, 0.1)),
+        rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .upload-box:active {
+      transform: scale(0.99);
+    }
+
+    .upload-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 26px;
+      background: linear-gradient(135deg, var(--pink), var(--coral), var(--orange));
+      box-shadow: 0 12px 26px rgba(255, 105, 120, 0.28);
+    }
+
+    .upload-box strong {
+      font-size: 16px;
+    }
+
+    .upload-box small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    #photoInput {
+      display: none;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .preview-card {
+      position: relative;
+      aspect-ratio: 1 / 1.18;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #eee;
+      box-shadow: 0 10px 22px rgba(31, 31, 36, 0.12);
+    }
+
+    .preview-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(20, 20, 24, 0.42);
+      backdrop-filter: blur(12px);
+    }
+
+    .recognition {
+      display: grid;
+      gap: 10px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+    }
+
+    .info-row span {
+      flex-shrink: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .info-row strong {
+      text-align: right;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag {
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 650;
+      color: #3a3034;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 8px 18px rgba(110, 72, 65, 0.08);
+    }
+
+    .tag.hot {
+      color: #fff;
+      background: linear-gradient(135deg, var(--pink), var(--coral));
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 12px;
+    }
+
+    .day-card {
+      position: relative;
+      padding: 15px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid var(--line);
+    }
+
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 11px;
+    }
+
+    .day-top strong {
+      font-size: 15px;
+    }
+
+    .day-top span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .route {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      color: #4a454b;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .route b {
+      font-weight: 700;
+    }
+
+    .arrow {
+      color: var(--pink);
+      font-weight: 800;
+    }
+
+    .album-card {
+      overflow: hidden;
+      border-radius: 28px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .album-cover {
+      position: relative;
+      height: 260px;
+      background:
+        linear-gradient(180deg, transparent 48%, rgba(0, 0, 0, 0.58)),
+        url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .album-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .album-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 46%, rgba(0, 0, 0, 0.64));
+    }
+
+    .album-meta {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      color: #fff;
+    }
+
+    .album-meta .mini {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+    }
+
+    .album-meta h3 {
+      font-size: 24px;
+      margin-bottom: 7px;
+    }
+
+    .album-meta p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .album-body {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .album-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .stat {
+      padding: 12px 8px;
+      text-align: center;
+      border-radius: 17px;
+      background: linear-gradient(180deg, #fff7fa, #fff);
+      border: 1px solid var(--line);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .generate-btn {
+      width: 100%;
+      height: 54px;
+      margin-top: 18px;
+      border: none;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0;
+      background: linear-gradient(135deg, var(--pink), var(--coral), var(--orange));
+      box-shadow: 0 16px 30px rgba(255, 105, 120, 0.32);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .generate-btn:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 9px 18px rgba(255, 105, 120, 0.24);
+    }
+
+    .copy-box {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--line);
+      color: #3f3940;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+
+    .empty-tip {
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.54);
+      border: 1px solid var(--line);
+    }
+
+    .scan {
+      animation: scanPulse 0.8s ease;
+    }
+
+    @keyframes scanPulse {
+      0% {
+        transform: scale(0.98);
+        opacity: 0.6;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .app {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .hero {
+        min-height: 212px;
+        padding: 24px 20px;
+      }
+
+      .hero h1 {
+        font-size: 31px;
+      }
+
+      .section {
+        padding: 15px;
+      }
+
+      .album-cover {
+        height: 236px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="brand-row">
+          <div class="brand-mark">
+            <i class="brand-dot"></i>
+            旅印相册
+          </div>
+          <div class="brand-mark">Travel Calendar</div>
+        </div>
+
+        <div>
+          <h1>旅印-旅游日历</h1>
+          <p>上传照片，自动生成你的旅行足迹，把每一次心动打卡整理成漂亮行程。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>上传旅行照片</h2>
+        <span>支持多张图片</span>
+      </div>
+
+      <label class="upload-box" for="photoInput">
+        <div class="upload-icon">＋</div>
+        <strong>点击上传照片</strong>
+        <small>模拟识别城市、景点、日期和行程 Day</small>
+      </label>
+      <input id="photoInput" type="file" accept="image/*" multiple />
+
+      <div id="previewGrid" class="preview-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>自动识别结果</h2>
+        <span id="scanStatus">等待上传</span>
+      </div>
+
+      <div id="recognition" class="recognition">
+        <div class="empty-tip">上传照片后，旅印会为你生成模拟景点识别结果。</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>景点分类标签</h2>
+        <span>旅行博主风</span>
+      </div>
+
+      <div id="tags" class="tags">
+        <span class="tag hot">城市漫游</span>
+        <span class="tag">地标打卡</span>
+        <span class="tag">日落氛围</span>
+        <span class="tag">街头美学</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>旅行时间轴</h2>
+        <span>自动生成路线</span>
+      </div>
+
+      <div id="timeline" class="timeline">
+        <div class="day-card">
+          <div class="day-top">
+            <strong>Day 1</strong>
+            <span>示例行程</span>
+          </div>
+          <div class="route">
+            <b>城市地标</b>
+            <span class="arrow">→</span>
+            <b>网红街区</b>
+            <span class="arrow">→</span>
+            <b>夜景打卡</b>
+          </div>
+        </div>
+
+        <div class="day-card">
+          <div class="day-top">
+            <strong>Day 2</strong>
+            <span>示例行程</span>
+          </div>
+          <div class="route">
+            <b>自然风景</b>
+            <span class="arrow">→</span>
+            <b>博物馆</b>
+            <span class="arrow">→</span>
+            <b>美食街</b>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>旅印相册预览</h2>
+        <span>高级旅行 APP 卡片</span>
+      </div>
+
+      <article class="album-card">
+        <div class="album-cover" id="albumCover">
+          <img id="albumImage" alt="旅印相册封面" />
+          <div class="album-gradient"></div>
+          <div class="album-meta">
+            <span class="mini" id="albumMini">今日灵感路线</span>
+            <h3 id="albumTitle">把风景装进口袋</h3>
+            <p id="albumDesc">上传你的旅行照片后，这里会生成专属城市、景点与时间轴。</p>
+          </div>
+        </div>
+
+        <div class="album-body">
+          <div class="album-stats">
+            <div class="stat">
+              <strong id="statPhotos">0</strong>
+              <span>张照片</span>
+            </div>
+            <div class="stat">
+              <strong id="statDays">2</strong>
+              <span>天行程</span>
+            </div>
+            <div class="stat">
+              <strong id="statPlaces">4</strong>
+              <span>个打卡点</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <button class="generate-btn" id="generateBtn">一键生成分享文案</button>
+      <div class="copy-box" id="copyBox"></div>
+    </section>
+  </main>
+
+  <script>
+    const photoInput = document.getElementById("photoInput");
+    const previewGrid = document.getElementById("previewGrid");
+    const recognition = document.getElementById("recognition");
+    const tags = document.getElementById("tags");
+    const timeline = document.getElementById("timeline");
+    const scanStatus = document.getElementById("scanStatus");
+    const albumImage = document.getElementById("albumImage");
+    const albumCover = document.getElementById("albumCover");
+    const albumMini = document.getElementById("albumMini");
+    const albumTitle = document.getElementById("albumTitle");
+    const albumDesc = document.getElementById("albumDesc");
+    const statPhotos = document.getElementById("statPhotos");
+    const statDays = document.getElementById("statDays");
+    const statPlaces = document.getElementById("statPlaces");
+    const generateBtn = document.getElementById("generateBtn");
+    const copyBox = document.getElementById("copyBox");
+
+    const mockPlaces = [
+      {
+        city: "京都",
+        place: "清水寺二年坂",
+        type: "古都街巷",
+        tags: ["日式街拍", "寺庙巡礼", "胶片感", "和风打卡"],
+        date: "2026.05.18",
+        day: "Day 1"
+      },
+      {
+        city: "巴黎",
+        place: "埃菲尔铁塔",
+        type: "城市地标",
+        tags: ["法式浪漫", "日落机位", "地标合影", "电影感"],
+        date: "2026.05.19",
+        day: "Day 1"
+      },
+      {
+        city: "大理",
+        place: "洱海生态廊道",
+        type: "自然风景",
+        tags: ["湖边骑行", "治愈蓝", "松弛感", "旅拍大片"],
+        date: "2026.05.20",
+        day: "Day 2"
+      },
+      {
+        city: "上海",
+        place: "武康路街区",
+        type: "网红街区",
+        tags: ["梧桐树影", "Citywalk", "咖啡地图", "小红书机位"],
+        date: "2026.05.21",
+        day: "Day 2"
+      },
+      {
+        city: "曼谷",
+        place: "郑王庙河岸",
+        type: "夜景打卡",
+        tags: ["湄南河", "金色时刻", "异域氛围", "落日大片"],
+        date: "2026.05.22",
+        day: "Day 3"
+      }
+    ];
+
+    const routeTemplates = [
+      ["城市地标", "网红街区", "夜景打卡"],
+      ["自然风景", "博物馆", "美食街"],
+      ["古城漫步", "咖啡小店", "日落观景台"],
+      ["寺庙巡礼", "市集淘宝", "河岸晚风"]
+    ];
+
+    let currentResult = null;
+    let uploadedCount = 0;
+
+    photoInput.addEventListener("change", function () {
+      const files = Array.from(this.files || []);
+      if (!files.length) return;
+
+      uploadedCount = files.length;
+      previewGrid.innerHTML = "";
+      copyBox.style.display = "none";
+
+      files.slice(0, 6).forEach((file, index) => {
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+          const card = document.createElement("div");
+          card.className = "preview-card scan";
+          card.innerHTML = `
+            <img src="${event.target.result}" alt="旅行照片预览">
+            <span class="preview-badge">旅印识别中 ${index + 1}</span>
+          `;
+          previewGrid.appendChild(card);
+
+          if (index === 0) {
+            albumImage.src = event.target.result;
+            albumImage.style.display = "block";
+            albumCover.style.backgroundImage = "none";
+          }
+        };
+
+        reader.readAsDataURL(file);
+      });
+
+      generateMockResult(files.length);
+    });
+
+    function generateMockResult(count) {
+      scanStatus.textContent = "识别中...";
+      recognition.classList.add("scan");
+
+      setTimeout(() => {
+        const result = mockPlaces[Math.floor(Math.random() * mockPlaces.length)];
+        currentResult = result;
+
+        recognition.innerHTML = `
+          <div class="info-row">
+            <span>城市</span>
+            <strong>${result.city}</strong>
+          </div>
+          <div class="info-row">
+            <span>景点名称</span>
+            <strong>${result.place}</strong>
+          </div>
+          <div class="info-row">
+            <span>打卡类型</span>
+            <strong>${result.type}</strong>
+          </div>
+          <div class="info-row">
+            <span>推荐标签</span>
+            <strong>${result.tags.slice(0, 2).join(" · ")}</strong>
+          </div>
+          <div class="info-row">
+            <span>拍摄日期</span>
+            <strong>${result.date}</strong>
+          </div>
+          <div class="info-row">
+            <span>行程 Day</span>
+            <strong>${result.day}</strong>
+          </div>
+        `;
+
+        tags.innerHTML = `
+          <span class="tag hot">${result.city}旅行</span>
+          ${result.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}
+          <span class="tag">${result.type}</span>
+        `;
+
+        buildTimeline(result, count);
+        updateAlbum(result, count);
+
+        scanStatus.textContent = "已完成";
+        recognition.classList.remove("scan");
+      }, 650);
+    }
+
+    function buildTimeline(result, count) {
+      const days = Math.max(2, Math.min(4, Math.ceil(count / 2)));
+      timeline.innerHTML = "";
+
+      for (let i = 0; i < days; i++) {
+        const route = routeTemplates[i % routeTemplates.length];
+        const card = document.createElement("div");
+        card.className = "day-card scan";
+
+        card.innerHTML = `
+          <div class="day-top">
+            <strong>Day ${i + 1}</strong>
+            <span>${i === 0 ? result.city + "精华路线" : "灵感延展路线"}</span>
+          </div>
+          <div class="route">
+            <b>${i === 0 ? result.type : route[0]}</b>
+            <span class="arrow">→</span>
+            <b>${i === 0 ? result.place : route[1]}</b>
+            <span class="arrow">→</span>
+            <b>${route[2]}</b>
+          </div>
+        `;
+
+        timeline.appendChild(card);
+      }
+    }
+
+    function updateAlbum(result, count) {
+      const days = Math.max(2, Math.min(4, Math.ceil(count / 2)));
+
+      albumMini.textContent = `${result.date} · ${result.city}`;
+      albumTitle.textContent = `${result.city}旅行日历`;
+      albumDesc.textContent = `${result.place}被收录进你的${result.day}，适合发布成一组有路线、有情绪、有记忆点的旅行图文。`;
+
+      statPhotos.textContent = count;
+      statDays.textContent = days;
+      statPlaces.textContent = Math.max(4, count + 2);
+    }
+
+    generateBtn.addEventListener("click", function () {
+      const result = currentResult || mockPlaces[0];
+      const copy = `刚整理完这次${result.city}旅行照片，像重新走了一遍当时的路。
+
+${result.day} 从「${result.place}」开始，沿途收集了${result.tags.slice(0, 3).join("、")}这些瞬间。风景很美，但更喜欢照片背后那些突然慢下来的时刻。
+
+旅印已经帮我生成了旅行时间轴：
+城市地标 → 网红街区 → 夜景打卡
+自然风景 → 博物馆 → 美食街
+
+下一站，想继续把世界拍成自己的日历。`;
+
+      copyBox.textContent = copy;
+      copyBox.style.display = "block";
+      copyBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  </script>
+</body>
+</html>
